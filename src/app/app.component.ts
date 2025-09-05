@@ -73,7 +73,7 @@ export class AppComponent implements OnInit {
     // Calculate which items should be visible
     const startIndex = Math.floor(scrollTop / this.itemHeight);
     const endIndex = Math.min(
-      startIndex + this.visibleItems + 2, // Buffer of 2 items
+      startIndex + this.visibleItems,
       this.totalPets
     );
     
@@ -113,6 +113,19 @@ export class AppComponent implements OnInit {
     }
     
     this.displayedPets = pets;
+
+    if (pets.length < this.visibleItems) {
+      const requiredPages: number[] = [];
+      for (let i = startIndex; i < endIndex; i++) {
+        const page = Math.floor(i / 20);
+        if (!this.petsCache.has(page)) {
+          requiredPages.push(page);
+        }
+      }
+  
+      // Trigger loads for missing pages
+      requiredPages.forEach(page => this.loadPets(page));
+    }
   }
   
   loadPets(page: number) {
